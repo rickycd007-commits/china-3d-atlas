@@ -116,6 +116,10 @@
 
       <!-- LEFT PANEL: CLIMATE ENGINE, MONTHLY RAINBELT, LAYERS & CAMERA PRESETS -->
       <aside id="hud-left" class="hud-glass hud-side">
+        <div class="mobile-sheet-bar">
+          <span>☁️ 气候与图层控制</span>
+          <button type="button" class="sheet-close-btn" data-close-sheet="left">收起 ✕</button>
+        </div>
         <section class="panel-sec">
           <div class="sec-head">
             <span class="sec-kicker">CLIMATE & MONSOON ENGINE</span>
@@ -243,6 +247,10 @@
 
       <!-- RIGHT PANEL: DOSSIER CARD (WITH CLIMATOGRAPH & FLANK CONTRAST) + 4-TAB DIRECTORY -->
       <aside id="hud-right" class="hud-glass hud-side">
+        <div class="mobile-sheet-bar">
+          <span>📍 省区 · 山川 · 详情志</span>
+          <button type="button" class="sheet-close-btn" data-close-sheet="right">收起 ✕</button>
+        </div>
         <section id="dossier-card" class="panel-sec dossier-sec">
           <div class="dossier-badge-row">
             <span id="dos-tag" class="dos-tag">九州总览</span>
@@ -338,6 +346,13 @@
             </div>
           </div>
         </div>
+
+        <div id="mobile-drawer-tabs" class="mobile-drawer-tabs">
+          <button type="button" id="m-tab-left" class="m-nav-btn">☁️ 气候/图层</button>
+          <button type="button" id="m-tab-right" class="m-nav-btn">📍 省区/山川</button>
+          <button type="button" id="m-tab-profiler" class="m-nav-btn">📐 剖面仪</button>
+          <button type="button" id="m-tab-hide" class="m-nav-btn">👁 纯净</button>
+        </div>
       </footer>
 
       <!-- BOTTOM-RIGHT STANDARD SOUTH CHINA SEA INSET (《南海诸岛》附图) -->
@@ -345,6 +360,12 @@
         <div class="scs-title">南海诸岛</div>
         <canvas id="scs-canvas"></canvas>
       </div>
+
+      <button type="button" id="mobile-selection-pill" class="hud-glass" hidden>
+        <span id="mobile-sel-text"></span>
+        <em>详情 ▲</em>
+      </button>
+      <button type="button" id="mobile-show-ui" class="hud-glass">☰ 展开菜单</button>
     </div>
 
     <script type="module" src="/src/main.js?v=2"></script>

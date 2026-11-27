@@ -863,10 +863,11 @@ export function createOverlays3D(scene, atlasData, teachingEntities, labelLayerE
         : 65.0;
       const horizonDistLimit = Math.max(32.0, camTargetDist * 1.38);
       const isZen = document.body.classList.contains('zen-mode');
-      const minSafeX = isZen ? 44 : 318;
-      const maxSafeX = isZen ? viewportW - 44 : viewportW - 328;
-      const minSafeY = isZen ? 95 : 108;
-      const maxSafeY = viewportH - 96;
+      const isMobile = viewportW <= 900;
+      const minSafeX = isMobile ? 24 : isZen ? 44 : 318;
+      const maxSafeX = isMobile ? viewportW - 24 : isZen ? viewportW - 44 : viewportW - 328;
+      const minSafeY = isMobile ? 74 : isZen ? 95 : 108;
+      const maxSafeY = isMobile ? viewportH - 118 : viewportH - 96;
 
       const candidates = [];
 

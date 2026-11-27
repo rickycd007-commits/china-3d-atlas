@@ -53,11 +53,13 @@ html, body, #app {
   position: absolute;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 #canvas-wrap canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 /* Smartboard Chalk Canvas */
@@ -1263,3 +1265,248 @@ body.zen-mode #hud-right {
 .tag-lake { background: rgba(8, 32, 48, 0.76); border: 1px solid rgba(98, 210, 245, 0.42); color: #bfefff; font-size: 10.5px; }
 .tag-divide { background: rgba(14, 12, 24, 0.88); border: 1px solid var(--div-col); color: #fff; font-weight: 600; }
 .tag-island { background: rgba(8, 26, 40, 0.78); border: 1px solid rgba(247, 207, 120, 0.5); color: #fae3ae; font-size: 10px; }
+
+/* ================= DESKTOP DEFAULTS FOR MOBILE-ONLY CONTROLS ================= */
+.mobile-sheet-bar,
+.mobile-drawer-tabs,
+#mobile-show-ui,
+#mobile-selection-pill {
+  display: none;
+}
+
+/* ================= MOBILE RESPONSIVE BOTTOM-SHEET LAYOUT (<= 900px) ================= */
+@media (max-width: 900px) {
+  #hud-header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    padding: 6px 10px;
+  }
+  .brand-row {
+    gap: 8px;
+  }
+  .brand-seal {
+    width: 26px;
+    height: 26px;
+    font-size: 10.5px;
+    border-radius: 6px;
+  }
+  .brand-text h1 {
+    font-size: 14px;
+    letter-spacing: 0.8px;
+  }
+  .brand-text p {
+    display: none;
+  }
+  .teacher-toolbar {
+    gap: 4px;
+  }
+  #btn-profiler,
+  #btn-chalk,
+  #btn-boost {
+    display: none;
+  }
+  .tool-pill,
+  .icon-pill {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+  .telemetry-bar {
+    margin-top: 5px;
+    padding-top: 5px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+  @media (max-width: 520px) {
+    .telemetry-bar .tele-item:first-child,
+    .telemetry-bar .tele-item:first-child + .tele-sep,
+    .telemetry-bar .tele-item:last-child,
+    .telemetry-bar .tele-sep:nth-last-child(2) {
+      display: none;
+    }
+  }
+
+  /* Slide-Up Bottom Sheets for Left & Right Sidebars */
+  .hud-side {
+    top: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: auto !important;
+    max-height: 70vh !important;
+    z-index: 30;
+    padding: 0 12px 14px;
+    transform: translateY(115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hud-side.is-mobile-open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobile-sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 -12px 8px;
+    padding: 10px 12px 8px;
+    background: rgba(8, 13, 21, 0.96);
+    border-bottom: 1px solid rgba(244, 206, 130, 0.25);
+    border-radius: 12px 12px 0 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+  .sheet-close-btn {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 206, 130, 0.42);
+    background: rgba(244, 206, 130, 0.14);
+    color: #fff3d6;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Compact Bottom Dock with Seasons + 4 Mobile Drawer Buttons */
+  #hud-bottom {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 7px 8px;
+    z-index: 15;
+  }
+  .dock-divider,
+  .env-controls {
+    display: none;
+  }
+  .season-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .season-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 4px;
+    gap: 4px;
+  }
+  .s-txt small {
+    display: none;
+  }
+  .cycle-btn {
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+  .mobile-drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    width: 100%;
+  }
+  .m-nav-btn {
+    padding: 6px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(244, 206, 130, 0.26);
+    background: rgba(255, 255, 255, 0.05);
+    color: #eef4fc;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .m-nav-btn.is-active {
+    background: rgba(244, 206, 130, 0.22);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  /* Hide South China Sea inset on small phone viewports so the 3D map stays clear */
+  #scs-inset {
+    display: none;
+  }
+
+  /* Mobile Profiler & Quiz Sizing */
+  #profiler-drawer {
+    width: calc(100vw - 16px);
+    min-width: 0;
+    bottom: 106px;
+    padding: 10px;
+    z-index: 25;
+  }
+  #profiler-drawer .prof-presets {
+    gap: 3px;
+  }
+  #profiler-drawer .prof-btn {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  #quiz-panel {
+    top: 76px;
+    width: calc(100vw - 16px);
+  }
+
+  /* Compact Selection Pill Above Bottom Bar */
+  #mobile-selection-pill:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    bottom: 104px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 16;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #fff6e0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    cursor: pointer;
+  }
+  #mobile-selection-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mobile-selection-pill em {
+    font-style: normal;
+    color: var(--jade-accent);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* Mobile Clean View Mode ("👁 纯净") */
+  body.mobile-clean-mode #hud-header,
+  body.mobile-clean-mode #hud-bottom,
+  body.mobile-clean-mode #mobile-selection-pill {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+  }
+  body.mobile-clean-mode #mobile-show-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    position: fixed;
+    right: 12px;
+    bottom: 14px;
+    z-index: 40;
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}

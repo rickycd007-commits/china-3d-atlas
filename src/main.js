@@ -305,6 +305,85 @@ async function initApp() {
   // 2. Smartboard Chalk / Laser Tool
   const chalkboard = createChalkboardTool(document.getElementById('chalk-canvas'));
 
+  // ================= MOBILE DRAWER & CLEAN-VIEW CONTROLLER =================
+  const isMobileViewport = () => window.innerWidth <= 900;
+  function getPanoramaPreset() {
+    if (window.innerWidth / Math.max(1, window.innerHeight) < 0.85) {
+      return { target: [-1.8, 0.6, -1.0], pos: [-1.8, 88.0, 76.0] };
+    }
+    return CAMERA_PRESETS.panorama;
+  }
+
+  const hudLeftEl = document.getElementById('hud-left');
+  const hudRightEl = document.getElementById('hud-right');
+  const mTabLeft = document.getElementById('m-tab-left');
+  const mTabRight = document.getElementById('m-tab-right');
+  const mTabProfiler = document.getElementById('m-tab-profiler');
+  const mTabHide = document.getElementById('m-tab-hide');
+  const mobileShowUiBtn = document.getElementById('mobile-show-ui');
+  const mobileSelPill = document.getElementById('mobile-selection-pill');
+  const mobileSelText = document.getElementById('mobile-sel-text');
+
+  function closeMobileSheets() {
+    hudLeftEl?.classList.remove('is-mobile-open');
+    hudRightEl?.classList.remove('is-mobile-open');
+    mTabLeft?.classList.remove('is-active');
+    mTabRight?.classList.remove('is-active');
+  }
+
+  function openMobileSheet(which) {
+    if (!isMobileViewport()) return;
+    document.body.classList.remove('mobile-clean-mode');
+    if (which === 'left') {
+      const willOpen = !hudLeftEl?.classList.contains('is-mobile-open');
+      closeMobileSheets();
+      if (willOpen) {
+        hudLeftEl?.classList.add('is-mobile-open');
+        mTabLeft?.classList.add('is-active');
+      }
+    } else if (which === 'right') {
+      const willOpen = !hudRightEl?.classList.contains('is-mobile-open');
+      closeMobileSheets();
+      if (willOpen) {
+        hudRightEl?.classList.add('is-mobile-open');
+        mTabRight?.classList.add('is-active');
+      }
+    }
+  }
+
+  function showMobileSelectionPill(label) {
+    if (!mobileSelPill || !mobileSelText) return;
+    mobileSelText.textContent = label;
+    mobileSelPill.hidden = false;
+  }
+
+  function hideMobileSelectionPill() {
+    if (mobileSelPill) mobileSelPill.hidden = true;
+  }
+
+  mTabLeft?.addEventListener('click', () => openMobileSheet('left'));
+  mTabRight?.addEventListener('click', () => openMobileSheet('right'));
+  document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+    btn.addEventListener('click', closeMobileSheets);
+  });
+  mTabProfiler?.addEventListener('click', () => {
+    closeMobileSheets();
+    document.getElementById('btn-profiler')?.click();
+    mTabProfiler.classList.toggle('is-active', profiler.isOpen());
+  });
+  mTabHide?.addEventListener('click', () => {
+    closeMobileSheets();
+    document.body.classList.toggle('mobile-clean-mode');
+  });
+  mobileShowUiBtn?.addEventListener('click', () => {
+    document.body.classList.remove('mobile-clean-mode');
+  });
+  mobileSelPill?.addEventListener('click', () => {
+    closeMobileSheets();
+    hudRightEl?.classList.add('is-mobile-open');
+    mTabRight?.classList.add('is-active');
+  });
+
   // ================= CAMERA FLIGHT ENGINE =================
   let flight = null;
   function clearCameraPresetActive() {
@@ -325,7 +404,8 @@ async function initApp() {
     flight = null;
   });
 
-  flyTo(CAMERA_PRESETS.panorama.target, CAMERA_PRESETS.panorama.pos, 1.8);
+  const initPan = getPanoramaPreset();
+  flyTo(initPan.target, initPan.pos, 1.8);
 
   // ================= HEIGHTFIELD RAY-MARCHING =================
   const raycaster = new THREE.Raycaster();
@@ -401,6 +481,7 @@ async function initApp() {
     appState.selectedProv = 0;
     appState.selectedFeatureId = null;
     hideExtraDossierWidgets();
+    hideMobileSelectionPill();
     overlays.highlightRiver(null);
     updateDirectoryActiveStates();
 
@@ -441,6 +522,10 @@ async function initApp() {
     dosClimRule.textContent = ruleText;
 
     dosDesc.textContent = prov.landform;
+    if (isMobileViewport()) {
+      closeMobileSheets();
+      showMobileSelectionPill(`${prov.name}（${prov.capital}）· 气温图与详志`);
+    }
 
     if (shouldFly) {
       const [cx, cz] = prov.centroidXZ;
@@ -502,6 +587,10 @@ async function initApp() {
     }
 
     dosDesc.textContent = `${m.name}主峰为${m.peak}（${m.elev}m），在宏观地貌与季风环流中承担「${m.role}」作用。`;
+    if (isMobileViewport()) {
+      closeMobileSheets();
+      showMobileSelectionPill(`▲ ${m.name}（${m.peak}）`);
+    }
 
     if (shouldFly) {
       const b = computePointsBounds([m.spine]);
@@ -528,6 +617,10 @@ async function initApp() {
       <div class="metric-box"><span>水系归属</span><strong>${basinMeta.basin.slice(0, 5)}</strong><small>${r.outlet.slice(0, 6)}</small></div>
     `;
     dosDesc.textContent = r.role;
+    if (isMobileViewport()) {
+      closeMobileSheets();
+      showMobileSelectionPill(`${r.name} · ${r.lengthKm.toLocaleString()} km`);
+    }
 
     if (shouldFly) {
       const b = computePointsBounds(r.segments);
@@ -560,6 +653,10 @@ async function initApp() {
       <div class="metric-box"><span>空间属性</span><strong>面状单元</strong><small>山脉围合</small></div>
     `;
     dosDesc.textContent = lf.desc;
+    if (isMobileViewport()) {
+      closeMobileSheets();
+      showMobileSelectionPill(`❖ ${lf.name}（${lf.cat}）`);
+    }
 
     const [x, yBase, z] = lf.xyz;
     const y = yBase * appState.exaggeration;
@@ -637,7 +734,8 @@ async function initApp() {
     onExitQuiz: () => {
       document.getElementById('btn-quiz').classList.remove('is-active');
       showDefaultDossier();
-      flyTo(CAMERA_PRESETS.panorama.target, CAMERA_PRESETS.panorama.pos);
+      const pan = getPanoramaPreset();
+      flyTo(pan.target, pan.pos);
     },
   });
 
@@ -714,8 +812,10 @@ async function initApp() {
 
   document.getElementById('dos-reset').addEventListener('click', () => {
     showDefaultDossier();
+    if (isMobileViewport()) closeMobileSheets();
     document.querySelector('[data-preset="panorama"]')?.classList.add('is-active');
-    flyTo(CAMERA_PRESETS.panorama.target, CAMERA_PRESETS.panorama.pos);
+    const pan = getPanoramaPreset();
+    flyTo(pan.target, pan.pos);
   });
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -916,6 +1016,7 @@ async function initApp() {
   document.getElementById('btn-prof-close').addEventListener('click', () => {
     profiler.close();
     btnProfiler.classList.remove('is-active');
+    mTabProfiler?.classList.remove('is-active');
   });
   document.querySelectorAll('[data-prof]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1019,7 +1120,8 @@ async function initApp() {
     btn.addEventListener('click', () => {
       clearCameraPresetActive();
       btn.classList.add('is-active');
-      const p = CAMERA_PRESETS[btn.dataset.preset];
+      if (isMobileViewport()) closeMobileSheets();
+      const p = btn.dataset.preset === 'panorama' ? getPanoramaPreset() : CAMERA_PRESETS[btn.dataset.preset];
       if (p) flyTo(p.target, p.pos, 1.45);
     });
   });
@@ -1048,7 +1150,14 @@ async function initApp() {
     });
   });
 
-  const toggleZen = () => document.body.classList.toggle('zen-mode');
+  const toggleZen = () => {
+    if (isMobileViewport()) {
+      closeMobileSheets();
+      document.body.classList.toggle('mobile-clean-mode');
+    } else {
+      document.body.classList.toggle('zen-mode');
+    }
+  };
   document.getElementById('btn-zen').addEventListener('click', toggleZen);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'h' || e.key === 'H') toggleZen();

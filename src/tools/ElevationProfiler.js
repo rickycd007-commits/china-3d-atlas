@@ -196,7 +196,7 @@ export function createElevationProfiler(scene, sampleCPU, provById) {
     if (!canvasEl || !currentTransect) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const rect = canvasEl.parentElement.getBoundingClientRect();
-    const w = Math.max(480, Math.floor(rect.width));
+    const w = Math.max(280, Math.floor(rect.width));
     const h = 142;
     canvasEl.width = w * dpr;
     canvasEl.height = h * dpr;
